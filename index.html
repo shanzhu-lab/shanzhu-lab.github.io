@@ -6,9 +6,14 @@
   <title>shanzhu lab</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <script type="module">
+    if (matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+      import("./clay.js");
+    }
+  </script>
 </head>
 <body>
-  <img src="logo.svg" alt="">
+  <img class="logo" src="logo-clay.webp" width="264" height="264" alt="">
   <h1>shanzhu<br><span class="hanzi" lang="zh-Hans">山竹</span></h1>
   <p>
     <a href="https://adrianhill.de">Adrian Hill</a>'s language learning experiments.
