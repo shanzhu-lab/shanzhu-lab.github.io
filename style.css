@@ -2,11 +2,12 @@
 @media (prefers-color-scheme: dark) {
   :root { --bg: #15111f; --fg: #ece8f5; --muted: #a39cb8; }
 }
-html, body { height: 100%; margin: 0; }
+html { height: 100%; }
 html { overscroll-behavior: none; }
 body {
+  position: relative; box-sizing: border-box; min-height: 100%; margin: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1.25rem; padding: 0 16px;
+  gap: 1.25rem; padding: 3.5rem 16px;
   background: var(--bg); color: var(--fg);
   font-family: system-ui, -apple-system, sans-serif; text-align: center;
 }
@@ -16,8 +17,10 @@ body {
 }
 canvas.logo { cursor: pointer; touch-action: pinch-zoom; -webkit-touch-callout: none; }
 h1 { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: 0.02em; }
-p { margin: 0; line-height: 1.5; }
+h2 { margin: 0 0 0.25rem; font-size: 1.125rem; font-weight: 600; }
+p, li { margin: 0; line-height: 1.5; }
+ul { margin: 0; padding: 0; list-style: none; }
 .hanzi { font-family: "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
 .muted { color: var(--muted); }
 a { color: var(--muted); }
-footer { position: fixed; bottom: 1rem; font-size: 0.875rem; }
+footer { position: absolute; bottom: 1rem; font-size: 0.875rem; }
