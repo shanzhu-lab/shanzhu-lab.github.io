@@ -10,7 +10,11 @@ body {
   background: var(--bg); color: var(--fg);
   font-family: system-ui, -apple-system, sans-serif; text-align: center;
 }
-.logo { display: block; width: min(264px, 66vw); height: auto; }
+.logo {
+  display: block; width: min(264px, 66vw); height: auto;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+canvas.logo { cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; }
 h1 { margin: 0; font-size: 2rem; font-weight: 600; letter-spacing: 0.02em; }
 p { margin: 0; line-height: 1.5; }
 .hanzi { font-family: "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif; }
