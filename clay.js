@@ -24,6 +24,7 @@ const EASING_MS = 140;
 const MAX_SQUISH = 0.63;
 const MAX_BULGE = 0.08;
 const MAX_PUSH = 0.13;
+const DRAG_PX = 70;
 const SPRING = { stiffness: 260, damping: 13, kick: 9 };
 const CENTER = [0, 1.256, 0];
 const BODY_CENTER = 0.91;
@@ -178,12 +179,12 @@ still.replaceWith(canvas);
 const { lean, squishTo, kick } = animate(fruit, base, draw);
 const raycaster = new Raycaster();
 const viewer = camera.position.clone().setY(camera.position.y - BODY_CENTER).normalize();
-let pressed = false;
+let pressed = null;
 
 /**
  * Returns the direction a mouse or a finger presses the fruit from, if it is on the fruit.
  *
- * It is halfway between the spot and the viewer, at 45 degrees on the outline of the fruit.
+ * It is halfway between the spot and the viewer, at 45 degrees on the outline of the fruit and behind it.
  */
 function directionOf({ clientX, clientY }) {
   const { x, y, width, height } = canvas.getBoundingClientRect();
@@ -192,37 +193,41 @@ function directionOf({ clientX, clientY }) {
   const [hit] = raycaster.intersectObject(base);
   if (!hit) return null;
   hit.point.y -= BODY_CENTER;
-  return hit.point.normalize().add(viewer).normalize();
+  const spotted = hit.point.normalize();
+  const behind = Math.max(-spotted.dot(viewer), 0);
+  return spotted.addScaledVector(viewer, behind).normalize().add(viewer).normalize();
 }
 
 /** Squishes the fruit from where it is pressed, and nothing where it is missed. */
 function press(event) {
   const direction = directionOf(event);
   if (!direction) return;
-  pressed = true;
-  kick(squishFrom(direction));
+  pressed = { x: event.clientX, y: event.clientY, squish: squishFrom(direction) };
+  kick(pressed.squish);
 }
 
 /** Lets the fruit recover. */
 function release() {
-  pressed = false;
+  pressed = null;
   squishTo(NO_SQUISH);
 }
 
-/** Leans the fruit toward a mouse or a finger, and squishes it from there while it is pressed. */
+/** Leans the fruit toward a mouse or a finger, and eases a press off as it is dragged away. */
 function follow(event) {
   const { x, y, width, height } = canvas.getBoundingClientRect();
   lean(
     MAX_NOD * offset(event.clientY, y + height / 2, innerHeight),
     MAX_TURN * offset(event.clientX, x + width / 2, innerWidth),
   );
-  const direction = pressed && directionOf(event);
-  if (direction) squishTo(squishFrom(direction));
+  if (!pressed) return;
+  const dragged = Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y);
+  const strength = Math.max(1 - dragged / DRAG_PX, 0);
+  squishTo(pressed.squish.map((value) => value * strength));
 }
 
 /** Listens to every pointer but fingers, whose pointer events end when the page scrolls. */
-function onPointer(type, react) {
-  addEventListener(type, (event) => {
+function onPointer(type, react, target = window) {
+  target.addEventListener(type, (event) => {
     if (event.pointerType !== "touch") react(event);
   });
 }
@@ -231,7 +236,7 @@ canvas.addEventListener("pointerdown", press);
 onPointer("pointermove", follow);
 onPointer("pointerup", release);
 onPointer("pointercancel", release);
-document.documentElement.addEventListener("pointerleave", () => lean(0, 0));
+onPointer("pointerleave", () => lean(0, 0), document.documentElement);
 for (const type of ["touchstart", "touchmove"]) {
   addEventListener(type, ({ touches }) => follow(touches[0]), { passive: true });
 }
