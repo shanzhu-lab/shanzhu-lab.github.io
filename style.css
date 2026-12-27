@@ -3,6 +3,7 @@
   :root { --bg: #15111f; --fg: #ece8f5; --muted: #a39cb8; }
 }
 html, body { height: 100%; margin: 0; }
+html { overscroll-behavior: none; }
 body {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 1.25rem; padding: 0 16px;

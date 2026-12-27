@@ -1,5 +1,5 @@
 /**
- * Replaces the still of the clay logo with the model itself, which leans toward the mouse.
+ * Replaces the still of the clay logo with the model itself, which leans toward the mouse or a finger.
  *
  * The camera and the lights are those the still is rendered with, and the model rests in its pose.
  */
@@ -116,11 +116,22 @@ draw();
 still.replaceWith(canvas);
 
 const lean = leaner(fruit, draw);
-addEventListener("pointermove", ({ clientX, clientY }) => {
+const rest = () => lean(0, 0);
+
+/** Leans the fruit toward a mouse or a finger. */
+function leanToward({ clientX, clientY }) {
   const { x, y, width, height } = canvas.getBoundingClientRect();
   lean(
     MAX_NOD * offset(clientY, y + height / 2, innerHeight),
     MAX_TURN * offset(clientX, x + width / 2, innerWidth),
   );
+}
+
+addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "touch") leanToward(event);
 });
-document.documentElement.addEventListener("pointerleave", () => lean(0, 0));
+document.documentElement.addEventListener("pointerleave", rest);
+for (const type of ["touchstart", "touchmove"]) {
+  addEventListener(type, ({ touches }) => leanToward(touches[0]), { passive: true });
+}
+for (const type of ["touchend", "touchcancel"]) addEventListener(type, rest);
